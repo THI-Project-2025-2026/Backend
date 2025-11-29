@@ -1,11 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Path, Body
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 import socketio
 import os
 
 app = FastAPI(title="Realtime Service", version="1.0.0")
 
-# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -14,11 +14,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Socket.IO server
+# Keep Socket.IO initialized (no real-time features implemented yet)
 sio = socketio.AsyncServer(cors_allowed_origins="*", async_mode="asgi")
-
-# Redis configuration (for horizontal scaling)
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379")
+
+
+class SessionCreate(BaseModel):
+    title: str
 
 
 @app.get("/")
@@ -31,17 +33,25 @@ async def health():
     return {"status": "healthy"}
 
 
-# Socket.IO event handlers (basic structure)
+@app.post("/sessions", status_code=201)
+async def create_session(payload: SessionCreate = Body(...)):
+    return {"id": "placeholder-session-id", "title": payload.title}
+
+
+@app.get("/sessions/{session_id}")
+async def get_session(session_id: str = Path(...)):
+    raise HTTPException(status_code=404, detail="Not implemented")
+
+
 @sio.event
 async def connect(sid, environ):
-    print(f"Client connected: {sid}")
+    pass
 
 
 @sio.event
 async def disconnect(sid):
-    print(f"Client disconnected: {sid}")
+    pass
 
 
-# Mount Socket.IO app
 socketio_app = socketio.ASGIApp(sio, app)
 
