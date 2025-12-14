@@ -54,12 +54,6 @@ async def get_user(token: str = Path(...)):
     raise HTTPException(status_code=404, detail="Not implemented")
 
 
-@app.put("/users/{token}", response_model=User)
-@app.patch("/users/{token}", response_model=User)
-async def update_user(token: str = Path(...), payload: UserUpdate = Body(...)):
-    raise HTTPException(status_code=501, detail="Not implemented")
-
-
 @app.delete("/users/{token}", status_code=204)
 async def delete_user(token: str = Path(...)):
     raise HTTPException(status_code=501, detail="Not implemented")
