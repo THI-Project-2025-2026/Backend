@@ -1,0 +1,202 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Measurement Test Client</title>
+  <style>
+    body { font-family: system-ui; margin: 20px; }
+    #log { white-space: pre-wrap; background: #f6f6f6; padding: 10px; border: 1px solid #ddd; }
+    button { margin-right: 8px; }
+    label { margin-right: 12px; }
+  </style>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <h2>Measurement Test Client</h2>
+
+  <label>Lobby Service URL:
+    <input id="lobbyServiceUrl" value="http://localhost:8001" size="25">
+  </label>
+  <label>Measurement Service URL:
+    <input id="serverUrl" value="http://localhost:8003" size="25">
+  </label>
+  <label>Socket.IO Path:
+    <input id="socketPath" value="socket.io" size="15">
+  </label>
+  <div style="margin-top: 10px;">
+    <label>QR Token:
+      <input id="qrToken" placeholder="paste QR token" size="30" />
+    </label>
+    <label>Device ID:
+      <input id="deviceId" value="RENE" size="15" />
+    </label>
+  </div>
+  <div style="margin-top: 10px;">
+    <label>Lobby ID:
+      <input id="lobbyId" placeholder="paste lobbyId (auto-filled on join)" size="30" />
+    </label>
+  </div>
+  <div style="margin-top: 10px;">
+    <button id="joinBtn">1. Join Lobby (REST)</button>
+    <button id="connectBtn">2. Connect Socket.IO</button>
+    <button id="monitorBtn">3. Enable Mic Monitor</button>
+    <button id="stopBtn">Stop</button>
+  </div>
+
+  <h3>Log</h3>
+  <div id="log"></div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const append = (msg) => { logEl.textContent += msg + "\n"; };
+
+    let audioCtx;
+    let oscNode;
+    let gainNode;
+    let micStream;
+    let micSource;
+    let monitorGain;
+
+    let socket;
+
+    function nowUtcMs() { return Date.now(); }
+
+    async function ensureAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        await audioCtx.resume();
+      }
+    }
+
+    function scheduleToneStartAt(t0Iso, freq, durationSec) {
+      const t0 = new Date(t0Iso).getTime();
+      const driftMs = t0 - nowUtcMs();
+      const startAt = audioCtx.currentTime + Math.max(driftMs / 1000, 0);
+
+      oscNode = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+      oscNode.type = 'sine';
+      oscNode.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      // gentle volume to avoid being loud
+      gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+
+      oscNode.connect(gainNode).connect(audioCtx.destination);
+      oscNode.start(startAt);
+      oscNode.stop(startAt + durationSec);
+
+      append(`Tone scheduled at t0=${t0Iso} (in ${Math.max(driftMs,0).toFixed(0)}ms), freq=${freq}Hz, dur=${durationSec}s`);
+    }
+
+    async function enableMicMonitor() {
+      await ensureAudioCtx();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      micSource = audioCtx.createMediaStreamSource(micStream);
+
+      monitorGain = audioCtx.createGain();
+      monitorGain.gain.setValueAtTime(0.8, audioCtx.currentTime); // adjust monitor volume
+
+      micSource.connect(monitorGain).connect(audioCtx.destination);
+      append("Mic monitor enabled (live playback of your microphone).");
+    }
+
+    function stopAll() {
+      try { if (oscNode) { oscNode.stop(); oscNode.disconnect(); } } catch {}
+      try { if (gainNode) { gainNode.disconnect(); } } catch {}
+      try { if (micSource) { micSource.disconnect(); } } catch {}
+      try { if (monitorGain) { monitorGain.disconnect(); } } catch {}
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      append("Stopped playback/monitor.");
+    }
+
+    function bindSocketHandlers() {
+      socket.on('connect', () => append("Socket connected: " + socket.id));
+
+      socket.on('prepare_playback', async (payload) => {
+        append("prepare_playback: " + JSON.stringify(payload));
+        await ensureAudioCtx();
+      });
+
+      socket.on('prepare_recording', async (payload) => {
+        append("prepare_recording: " + JSON.stringify(payload));
+        // For test, enabling mic monitor is enough to hear input.
+      });
+
+      socket.on('sync_start', async (payload) => {
+        append("sync_start: " + JSON.stringify(payload));
+        const { t0, toneFrequencyHz = 1000, durationSeconds = 5.0 } = payload || {};
+        await ensureAudioCtx();
+        scheduleToneStartAt(t0, toneFrequencyHz, durationSeconds);
+      });
+
+      socket.on('stop_recording', () => {
+        append("stop_recording received");
+        stopAll();
+      });
+
+      socket.on('disconnect', () => append("Socket disconnected"));
+    }
+
+    document.getElementById('joinBtn').addEventListener('click', async () => {
+      const lobbyServiceUrl = document.getElementById('lobbyServiceUrl').value;
+      const qrToken = document.getElementById('qrToken').value.trim();
+      const deviceId = document.getElementById('deviceId').value.trim();
+
+      if (!qrToken || !deviceId) {
+        append("Please enter QR token and device ID");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${lobbyServiceUrl}/join`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token: qrToken,
+            deviceId: deviceId,
+            userAgent: navigator.userAgent,
+            capabilities: { touch: 'ontouchstart' in window }
+          })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          document.getElementById('lobbyId').value = data.lobbyId;
+          append(`Joined lobby ${data.lobbyId} via REST as ${deviceId}`);
+        } else {
+          append(`Join failed: ${JSON.stringify(data)}`);
+        }
+      } catch (err) {
+        append(`Join error: ${err.message}`);
+      }
+    });
+
+    document.getElementById('connectBtn').addEventListener('click', () => {
+      const serverUrl = document.getElementById('serverUrl').value;
+      const socketPath = document.getElementById('socketPath').value;
+      const lobbyId = document.getElementById('lobbyId').value.trim();
+      const deviceId = document.getElementById('deviceId').value.trim();
+
+      if (!lobbyId) { append("Please enter lobbyId (or join via REST first)"); return; }
+
+      socket = io(serverUrl, { path: `/${socketPath}`, transports: ['websocket', 'polling'] });
+
+      bindSocketHandlers();
+
+      socket.on('connect', () => {
+        socket.emit('join_lobby', { lobbyId, deviceId });
+        append(`Socket.IO joined lobby ${lobbyId} as ${deviceId}`);
+      });
+    });
+
+    document.getElementById('monitorBtn').addEventListener('click', () => {
+      enableMicMonitor().catch(err => append("Mic monitor failed: " + err));
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => stopAll());
+  </script>
+</body>
+</html>

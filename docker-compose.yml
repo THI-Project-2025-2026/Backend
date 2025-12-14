@@ -47,13 +47,12 @@ services:
       - LOBBY_SERVICE_URL=http://lobby-service:8001
       - ROOM_SERVICE_URL=http://room-service:8002
       - MEASUREMENT_SERVICE_URL=http://measurement-service:8003
-      - REALTIME_SERVICE_URL=http://realtime-service:8004
+      # Realtime merged into measurement; no separate URL
       - SIMULATION_SERVICE_URL=http://simulation-service:8005
     depends_on:
       - lobby-service
       - room-service
       - measurement-service
-      - realtime-service
       - simulation-service
     networks:
       - sonalyze-network
@@ -112,33 +111,14 @@ services:
     environment:
       - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
       - MONGODB_DB_NAME=measurements
-      - REALTIME_SERVICE_URL=http://realtime-service:8004
     depends_on:
       mongodb:
         condition: service_healthy
-      realtime-service:
-        condition: service_started
     networks:
       - sonalyze-network
     restart: unless-stopped
 
-  # Realtime Service (Socket.IO)
-  realtime-service:
-    build:
-      context: ./services/realtime-service
-      dockerfile: Dockerfile
-    container_name: sonalyze-realtime-service
-    ports:
-      - "8004:8000"
-    environment:
-      - REDIS_URL=redis://redis:6379
-      - CORS_ORIGINS=*
-    depends_on:
-      redis:
-        condition: service_healthy
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
+  # Realtime merged into measurement-service
 
   # Simulation Service
   simulation-service:
