@@ -1,0 +1,196 @@
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>
+DEBUG insert_one result: InsertOneResult(None, acknowledged=True)
+DEBUG result type: <class 'pymongo.results.InsertOneResult'>
+DEBUG inserted_id: None
+DEBUG inserted_id type: <class 'NoneType'>

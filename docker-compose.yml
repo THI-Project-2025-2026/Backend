@@ -44,13 +44,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - USER_SERVICE_URL=http://user-service:8001
+      - LOBBY_SERVICE_URL=http://lobby-service:8001
       - ROOM_SERVICE_URL=http://room-service:8002
       - MEASUREMENT_SERVICE_URL=http://measurement-service:8003
       - REALTIME_SERVICE_URL=http://realtime-service:8004
       - SIMULATION_SERVICE_URL=http://simulation-service:8005
     depends_on:
-      - user-service
+      - lobby-service
       - room-service
       - measurement-service
       - realtime-service
@@ -59,17 +59,20 @@ services:
       - sonalyze-network
     restart: unless-stopped
 
-  # User Service
-  user-service:
+  # Lobby Service
+  lobby-service:
     build:
-      context: ./services/user-service
+      context: ./services/lobby-service
       dockerfile: Dockerfile
-    container_name: sonalyze-user-service
+    container_name: sonalyze-lobby-service
     ports:
       - "8001:8000"
     environment:
       - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
-      - MONGODB_DB_NAME=users
+      - MONGODB_DB_NAME=lobbies
+      - QR_TTL_SECONDS=90
+      - DEVICE_TTL_SECONDS=60
+      - LOBBY_TTL_SECONDS=7200
     depends_on:
       mongodb:
         condition: service_healthy

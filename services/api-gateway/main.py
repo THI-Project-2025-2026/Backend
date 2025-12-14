@@ -15,7 +15,7 @@ app.add_middleware(
 )
 
 # Service URLs from environment variables
-USER_SERVICE_URL = os.getenv("USER_SERVICE_URL", "http://user-service:8001")
+LOBBY_SERVICE_URL = os.getenv("LOBBY_SERVICE_URL", "http://lobby-service:8001")
 ROOM_SERVICE_URL = os.getenv("ROOM_SERVICE_URL", "http://room-service:8002")
 MEASUREMENT_SERVICE_URL = os.getenv("MEASUREMENT_SERVICE_URL", "http://measurement-service:8003")
 REALTIME_SERVICE_URL = os.getenv("REALTIME_SERVICE_URL", "http://realtime-service:8004")
@@ -56,9 +56,9 @@ async def health():
 
 
 # Proxy routes for each service
-@app.api_route("/api/users/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
-async def proxy_users(path: str, request: Request):
-    return await proxy_request(request, USER_SERVICE_URL, path)
+@app.api_route("/api/lobby/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+async def proxy_lobby(path: str, request: Request):
+    return await proxy_request(request, LOBBY_SERVICE_URL, path)
 
 
 @app.api_route("/api/rooms/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
