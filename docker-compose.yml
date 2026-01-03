@@ -1,148 +1,139 @@
-version: '3.8'
-
 services:
-  # Infrastructure Services
-  mongodb:
-    image: mongo:7.0
-    container_name: sonalyze-mongodb
-    ports:
-      - "27017:27017"
+  # PostgreSQL database for storage service
+  postgres:
+    image: postgres:16
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin123
+      POSTGRES_USER: sonalyze
+      POSTGRES_PASSWORD: sonalyze_secret
+      POSTGRES_DB: sonalyze
+    # No external ports - only accessible within Docker network
     volumes:
-      - mongodb_data:/data/db
-    networks:
-      - sonalyze-network
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U sonalyze -d sonalyze"]
+      interval: 5s
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: sonalyze-redis
-    ports:
-      - "6379:6379"
+  # PostgreSQL database for lobby service (separate to avoid schema conflicts)
+  postgres-lobby:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lobby
+      POSTGRES_PASSWORD: lobby_secret
+      POSTGRES_DB: lobby
+    # No external ports - only accessible within Docker network
     volumes:
-      - redis_data:/data
-    networks:
-      - sonalyze-network
+      - postgres_lobby_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U lobby -d lobby"]
+      interval: 5s
       timeout: 5s
       retries: 5
 
-  # API Gateway
-  api-gateway:
+  # Gateway service - entry point for clients (WebSocket + HTTP)
+  gateway:
     build:
-      context: ./services/api-gateway
+      context: ./gateway
       dockerfile: Dockerfile
-    container_name: sonalyze-api-gateway
     ports:
-      - "8000:8000"
+      - "8000:8000"  # Only the gateway is exposed externally
     environment:
-      - LOBBY_SERVICE_URL=http://lobby-service:8001
-      - ROOM_SERVICE_URL=http://room-service:8002
-      - MEASUREMENT_SERVICE_URL=http://measurement-service:8003
-      # Realtime merged into measurement; no separate URL
-      - SIMULATION_SERVICE_URL=http://simulation-service:8005
+      LOBBY_URL: http://lobby:8000
+      MEASUREMENT_URL: http://measurement:8000
+      SIMULATION_URL: http://simulation:8000
+      INTERNAL_AUTH_TOKEN: ${INTERNAL_AUTH_TOKEN:-sonalyze_internal_token}
+      MAX_MESSAGE_BYTES: 65536
+      RATE_LIMIT_RPS: 10.0
+      RATE_LIMIT_BURST: 20
+      HTTP_TIMEOUT_SECONDS: 30.0
     depends_on:
-      - lobby-service
-      - room-service
-      - measurement-service
-      - simulation-service
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
-
-  # Lobby Service
-  lobby-service:
-    build:
-      context: ./services/lobby-service
-      dockerfile: Dockerfile
-    container_name: sonalyze-lobby-service
-    ports:
-      - "8001:8000"
-    environment:
-      - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
-      - MONGODB_DB_NAME=lobbies
-      - QR_TTL_SECONDS=90
-      - DEVICE_TTL_SECONDS=60
-      - LOBBY_TTL_SECONDS=7200
-    depends_on:
-      mongodb:
+      lobby:
         condition: service_healthy
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
-
-  # Room Service
-  room-service:
-    build:
-      context: ./services/room-service
-      dockerfile: Dockerfile
-    container_name: sonalyze-room-service
-    ports:
-      - "8002:8000"
-    environment:
-      - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
-      - MONGODB_DB_NAME=rooms
-      - SIMULATION_SERVICE_URL=http://simulation-service:8005
-    depends_on:
-      mongodb:
-        condition: service_healthy
-      simulation-service:
+      measurement:
         condition: service_started
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
+      simulation:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # Measurement Service
-  measurement-service:
+  # Lobby service - manages lobbies, participants, and measurement sessions
+  lobby:
     build:
-      context: ./services/measurement-service
+      context: ./lobby
       dockerfile: Dockerfile
-    container_name: sonalyze-measurement-service
-    ports:
-      - "8003:8000"
+    # No external ports - only accessible within Docker network
     environment:
-      - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
-      - MONGODB_DB_NAME=measurements
+      DATABASE_URL: postgresql+asyncpg://lobby:lobby_secret@postgres-lobby:5432/lobby
+      GATEWAY_URL: http://gateway:8000
+      MEASUREMENT_URL: http://measurement:8000
+      INTERNAL_AUTH_TOKEN: ${INTERNAL_AUTH_TOKEN:-sonalyze_internal_token}
     depends_on:
-      mongodb:
+      postgres-lobby:
         condition: service_healthy
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # Realtime merged into measurement-service
-
-  # Simulation Service
-  simulation-service:
+  # Measurement service - handles stateless audio analysis jobs
+  measurement:
     build:
-      context: ./services/simulation-service
+      context: ./measurement
       dockerfile: Dockerfile
-    container_name: sonalyze-simulation-service
-    ports:
-      - "8005:8000"
+    # No external ports - only accessible within Docker network
     environment:
-      - MONGODB_URL=mongodb://admin:admin123@mongodb:27017/
-      - MONGODB_DB_NAME=simulation_jobs
+      MEASUREMENT_DATA_DIR: /data
+      MEASUREMENT_MAX_UPLOAD_MB: 50
+      HOST: 0.0.0.0
+      PORT: 8000
+    volumes:
+      - ./measurement_data:/data  # Host-mounted so you can access recordings
+      - ./measurement/debug_audio:/app/debug_audio
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Simulation service - room acoustics simulation
+  simulation:
+    build:
+      context: ./simulation
+      dockerfile: Dockerfile
+    # No external ports - only accessible within Docker network
+    environment:
+      PORT: 8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Storage service - persistent data storage API
+  storage:
+    build:
+      context: ./storage
+      dockerfile: Dockerfile
+    # No external ports - only accessible within Docker network
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sonalyze:sonalyze_secret@postgres:5432/sonalyze
+      RUN_MIGRATIONS: "true"
+      LOG_LEVEL: INFO
     depends_on:
-      mongodb:
+      postgres:
         condition: service_healthy
-    networks:
-      - sonalyze-network
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
 volumes:
-  mongodb_data:
-  redis_data:
-
-networks:
-  sonalyze-network:
-    driver: bridge
-
+  postgres_data:
+  postgres_lobby_data:
+  # measurement_data volume removed - now using host-mounted directory
