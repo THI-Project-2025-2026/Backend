@@ -81,11 +81,14 @@ class SimulationRequest(BaseModel):
 
 class AcousticMetrics(BaseModel):
     rt60_s: float | None = None
+    t20_s: float | None = None
+    t30_s: float | None = None
     edt_s: float | None = None
     d50: float | None = None
     c50_db: float | None = None
     c80_db: float | None = None
     drr_db: float | None = None
+    g_db: float | None = None
 
     sti: float | None = Field(default=None, description="STI if available; may be null")
     sti_method: str | None = None
@@ -96,6 +99,8 @@ class PairResult(BaseModel):
     microphone_id: str
     metrics: AcousticMetrics
     rir: list[float] | None = None
+    edc_db: list[float] | None = Field(default=None, description="Schroeder Energy Decay Curve in dB")
+    ideal_edc_db: list[float] | None = Field(default=None, description="Ideal Schroeder curve based on RT60")
     warnings: list[str] = Field(default_factory=list)
 
 

@@ -12,6 +12,8 @@ import numpy as np
 
 from sonalyze_simulation.acoustics.metrics import (
     compute_basic_metrics,
+    compute_schroeder_edc,
+    compute_ideal_schroeder_edc,
     compute_sti_best_effort,
 )
 from sonalyze_simulation.acoustics.raytracing import (
@@ -179,14 +181,29 @@ def run_raytracing_simulation(
             
             metrics = AcousticMetrics(
                 rt60_s=basic.rt60_s,
+                t20_s=basic.t20_s,
+                t30_s=basic.t30_s,
                 edt_s=basic.edt_s,
                 d50=basic.d50,
                 c50_db=basic.c50_db,
                 c80_db=basic.c80_db,
                 drr_db=basic.drr_db,
+                g_db=basic.g_db,
                 sti=sti_value,
                 sti_method=sti_method,
             )
+            
+            # Compute Schroeder EDC for visualization
+            edc_db = compute_schroeder_edc(rir) if request.include_rir else None
+            
+            # Generate ideal Schroeder curve based on measured RT60
+            ideal_edc_db = None
+            if request.include_rir and basic.rt60_s is not None and basic.rt60_s > 0:
+                ideal_edc_db = compute_ideal_schroeder_edc(
+                    num_samples=len(rir),
+                    sample_rate_hz=fs,
+                    rt60_s=basic.rt60_s
+                )
             
             pair_results.append(
                 PairResult(
@@ -194,6 +211,8 @@ def run_raytracing_simulation(
                     microphone_id=mic_id,
                     metrics=metrics,
                     rir=rir.tolist() if request.include_rir else None,
+                    edc_db=edc_db.tolist() if edc_db is not None and edc_db.size > 0 else None,
+                    ideal_edc_db=ideal_edc_db.tolist() if ideal_edc_db is not None and ideal_edc_db.size > 0 else None,
                     warnings=pair_warnings,
                 )
             )
