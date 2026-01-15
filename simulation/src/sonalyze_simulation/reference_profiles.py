@@ -81,7 +81,7 @@ def _reference_metrics(
         ),
         MetricReference(
             key="g_db",
-            label="G (Strength)",
+            label="G",
             unit="dB",
             value=g,
             min_value=-10.0,
