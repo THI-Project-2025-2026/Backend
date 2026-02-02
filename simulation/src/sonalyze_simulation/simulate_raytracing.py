@@ -75,8 +75,8 @@ def run_raytracing_simulation(
     import pyroomacoustics as pra
     
     fs = int(request.sample_rate_hz)
-    # Use provided max_order, fall back to request, cap at 30
-    max_order = min(max_order if max_order is not None else int(request.max_order), 30)
+    # Use provided max_order, fall back to request, cap at 10
+    max_order = min(max_order if max_order is not None else int(request.max_order), 10)
     
     warnings: list[str] = []
     
