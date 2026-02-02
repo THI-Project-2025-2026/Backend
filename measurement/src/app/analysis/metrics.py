@@ -185,6 +185,78 @@ def freq_response_summary(ir: np.ndarray, fs: int, n_fft: int = 16384) -> dict:
     return {"bands_hz": [float(b) for b in bands], "magnitude_db": mags}
 
 
+def third_octave_bands_iec() -> list[float]:
+    """
+    Return 1/3-octave band center frequencies according to IEC 61260.
+    Range: 20 Hz to 20 kHz (standard for audio analysis).
+    """
+    # IEC 61260: f_c = f_ref * 2^(n/3) where f_ref = 1000 Hz
+    # We use indices that cover 20 Hz to 20 kHz
+    f_ref = 1000.0
+    indices = range(-18, 14)  # Covers ~25 Hz to 16 kHz
+    bands = [f_ref * (2.0 ** (n / 3.0)) for n in indices]
+    # Filter to standard audio range
+    return [f for f in bands if 20.0 <= f <= 20000.0]
+
+
+def third_octave_response(ir: np.ndarray, fs: int) -> dict:
+    """
+    Compute frequency response in 1/3-octave bands according to IEC 61260.
+    
+    Args:
+        ir: Impulse response array
+        fs: Sample rate in Hz
+        
+    Returns:
+        dict with "center_frequencies_hz" and "magnitude_db" lists
+    """
+    if ir.size == 0:
+        return {"center_frequencies_hz": [], "magnitude_db": []}
+    
+    # Compute full spectrum
+    n_fft = int(2 ** math.ceil(math.log2(max(2048, ir.size))))
+    window = signal.windows.hann(min(ir.size, n_fft), sym=False)
+    x = np.zeros(n_fft, dtype=np.float64)
+    x[:window.size] = ir[:window.size] * window
+    
+    spec = np.fft.rfft(x)
+    mag = np.abs(spec)
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / float(fs))
+    
+    # Get 1/3-octave center frequencies
+    center_freqs = third_octave_bands_iec()
+    mags_db = []
+    
+    for fc in center_freqs:
+        # 1/3-octave bandwidth: f_upper = fc * 2^(1/6), f_lower = fc / 2^(1/6)
+        f_lower = fc / (2.0 ** (1.0 / 6.0))
+        f_upper = fc * (2.0 ** (1.0 / 6.0))
+        
+        # Find indices in this band
+        band_mask = (freqs >= f_lower) & (freqs <= f_upper)
+        band_indices = np.where(band_mask)[0]
+        
+        if len(band_indices) > 0:
+            # RMS average of magnitudes in this band
+            band_mag = np.sqrt(np.mean(mag[band_indices] ** 2))
+        else:
+            # Fallback: use closest frequency
+            idx = int(np.argmin(np.abs(freqs - fc)))
+            band_mag = mag[idx]
+        
+        mags_db.append(float(20.0 * np.log10(max(band_mag, 1e-12))))
+    
+    # Normalize to 0 dB peak
+    if mags_db:
+        max_db = max(mags_db)
+        mags_db = [m - max_db for m in mags_db]
+    
+    return {
+        "center_frequencies_hz": [float(f) for f in center_freqs],
+        "magnitude_db": mags_db,
+    }
+
+
 def deconvolve_sweep(recording: np.ndarray, sweep_ref: np.ndarray, eps: float = 1e-8) -> np.ndarray:
     # Generic spectral deconvolution (works for linear-ish sweeps; for exponential sweeps you may want an inverse filter)
     n = int(2 ** math.ceil(math.log2(max(recording.size, sweep_ref.size, 1024))))

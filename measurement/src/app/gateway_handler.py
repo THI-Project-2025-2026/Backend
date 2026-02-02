@@ -32,6 +32,7 @@ from app.analysis.metrics import (
     freq_response_summary,
     rt_metrics_from_ir,
     snr_quality,
+    third_octave_response,
 )
 from app.analysis.sti import sti_from_impulse_response
 from app.models import MapModel
@@ -311,6 +312,15 @@ def _handle_analysis_run(
     quality = snr_quality(ir)
     sti = sti_from_impulse_response(ir, fs)
     
+    # Prepare impulse response time-domain data (downsampled for visualization)
+    max_ir_samples = 4800  # ~100ms at 48kHz (sufficient for most rooms)
+    ir_vis = ir[:min(len(ir), max_ir_samples)]
+    ir_time_ms = [(i / fs) * 1000.0 for i in range(len(ir_vis))]
+    ir_amplitude = [float(x) for x in ir_vis]
+    
+    # Compute 1/3-octave frequency response
+    third_oct = third_octave_response(ir, fs)
+    
     results = {
         "samplerate_hz": fs,
         "rt": rt,
@@ -318,6 +328,11 @@ def _handle_analysis_run(
         "drr": drr,
         "quality": quality,
         "frequency_response": freq_response_summary(ir, fs),
+        "third_octave_response": third_oct,
+        "impulse_response": {
+            "time_ms": ir_time_ms,
+            "amplitude": ir_amplitude,
+        },
         "sti": sti,
         # Universal display format - frontend renders this dynamically
         "display_metrics": build_display_metrics(
