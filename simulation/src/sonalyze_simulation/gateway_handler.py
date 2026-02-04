@@ -58,8 +58,8 @@ def _handle_simulation_run(
         raw_furniture = normalized.pop("raw_furniture", None)
         # Extract use_raytracing flag for experimental raytracing mode
         use_raytracing = bool(message.data.get("use_raytracing", False))
-        # Extract raytracing_bounces (default 3, capped at 30)
-        raytracing_bounces = min(int(message.data.get("raytracing_bounces", 3)), 30)
+        # Extract raytracing_bounces (default 3, capped at 10)
+        raytracing_bounces = min(int(message.data.get("raytracing_bounces", 3)), 10)
         request = SimulationRequest.model_validate(normalized)
     except (ValidationError, ValueError) as exc:
         logger.warning(
